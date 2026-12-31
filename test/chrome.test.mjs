@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 
 const tag = 'utm_source=chatgpt.com';
@@ -132,7 +133,38 @@ test('Chrome cleans the navigation before the first HTTP request', async (t) => 
   await popup.click('#pause');
   await popup.waitForSelector('fieldset:enabled');
   await check('/?' + tag + '&gclid=1', '/');
+  await popup.click('#toggle', { timeout: 3000 });
+  await popup.waitForSelector('fieldset:enabled');
+  await check('/?' + tag + '&gclid=1');
+  await popup.click('#toggle');
+  await popup.waitForSelector('fieldset:enabled');
+  await check('/?' + tag + '&gclid=1', '/');
+  await t.test('the alarm restores filtering when a pause expires', async () => {
+    await popup.click('#pause');
+    await popup.waitForSelector('fieldset:enabled');
+    const remaining = await popup.evaluate(async () =>
+      (await chrome.alarms.get('resume-cleaning')).scheduledTime - Date.now());
+    assert.ok(remaining > 890000 && remaining <= 900000);
+    // Advance the stored expiry and fire the real Chrome alarm without waiting 15 minutes.
+    await popup.evaluate(async () => {
+      await chrome.storage.session.set({ until: Date.now() - 1000 });
+      await chrome.alarms.create('resume-cleaning', { when: Date.now() + 150 });
+    });
+    for (let i = 0; i < 50; i++) {
+      await delay(100);
+      const rules = await popup.evaluate(() => chrome.declarativeNetRequest.getSessionRules());
+      if (!rules.length) return;
+    }
+    assert.fail('Session exception still installed after expiry');
+  });
+  await check('/?utm_source=app&gclid=1', '/');
   if (process.env.CAPTURE_DIR) {
+    await options.evaluate(() => chrome.runtime.sendMessage({ type: 'save', changes: { extras: [] } }));
+    await options.reload();
+    await ready();
+    await page.bringToFront();
+    await popup.reload();
+    await popup.waitForSelector('fieldset:enabled');
     await options.setViewportSize({width: 820, height: 910});
     await options.screenshot({path: resolve(process.env.CAPTURE_DIR, 'settings.png'), fullPage: true});
     await popup.locator('body').screenshot({path: resolve(process.env.CAPTURE_DIR, 'toolbar.png')});
