@@ -18,8 +18,8 @@ function showSite(host, sites) {
     toggle.removeAttribute('role');
     toggle.removeAttribute('aria-checked');
     toggle.setAttribute('aria-label', parent + ' の除外を設定で確認');
-    toggle.title = parent + ' の設定で除外中';
-    $('#toggle span').textContent = '除外設定を開く';
+    toggle.title = parent + ' の除外を設定で確認';
+    $('#toggle span').textContent = '除外中';
     toggle.onclick = openOptions;
     return;
   }

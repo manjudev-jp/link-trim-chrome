@@ -38,7 +38,8 @@ dd { margin: 3px 0 0; font-weight: 650; line-height: 21px }
 #toggle i::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: white }
 #toggle[aria-checked=true] i { background: var(--accent) }
 #toggle[aria-checked=true] i::before { transform: translateX(14px); background: var(--on) }
-#toggle:not([role=switch]) i { display: none }
+#toggle:not([role=switch]) i, #toggle[role=switch] svg { display: none }
+#toggle:not([role=switch]) { gap: 2px }
 .actions { margin-top: 10px; gap: 10px }
 #until { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums }
 #pause { flex: 1; background: var(--accent); color: var(--on); outline-offset: 2px }
