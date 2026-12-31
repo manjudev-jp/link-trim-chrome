@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Trim の設定</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/48.png" width="38" height="38" alt="">
+      <h1>Link Trim <span>設定</span></h1>
+      <output id="status" aria-live="polite"></output>
+    </header>
+    <fieldset disabled>
+      <section>
+        <h2>UTMの削除範囲</h2>
+        <div class="modes" role="radiogroup" aria-label="UTMの削除範囲">
+          <label><input type="radio" name="mode" value="all">すべてのUTM</label>
+          <label><input type="radio" name="mode" value="chatgpt">ChatGPTのみ</label>
+          <label><input type="radio" name="mode" value="off">削除しない</label>
+        </div>
+        <p id="scope"></p>
+      </section>
+      <section>
+        <h2>追加で削除する広告ID</h2>
+        <p>UTMの設定にかかわらず、オンにした項目を削除します。</p>
+        <div id="extras"></div>
+      </section>
+      <section>
+        <h2>除外するサイト</h2>
+        <p>追加したドメインとそのサブドメインでは、URLを変更しません。</p>
+        <form>
+          <input id="site" type="text" placeholder="example.com" aria-label="除外するドメインまたはURL" required autocomplete="off" spellcheck="false">
+          <button>追加</button>
+        </form>
+        <div id="sites"></div>
+      </section>
+    </fieldset>
+    <footer>ログインや署名付きリンクと判定したURLは変更しません。設定はこのブラウザ内に保存されます。</footer>
+  </main>
+</body>
+</html>
