@@ -79,6 +79,27 @@ test('Chrome cleans the navigation before the first HTTP request', async (t) => 
     });
   };
   assert.ok(await options.locator('[value=all]').isChecked());
+  await t.test('the compact overview fits a short desktop window and stacks on narrow screens', async () => {
+    for (const width of [320, 390, 760, 820, 1160]) {
+      await options.setViewportSize({ width, height: 600 });
+      const metrics = await options.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        bottom: document.querySelector('fieldset').getBoundingClientRect().bottom,
+        height: Math.min(...Array.from(document.querySelectorAll('label'), el => el.offsetHeight)),
+      }));
+      assert.equal(metrics.width, width);
+      assert.ok(metrics.height >= 44);
+      if (width >= 760) assert.ok(metrics.bottom <= 600);
+    }
+  });
+  await t.test('bulk ad controls keep the chosen UTM mode', async () => {
+    for (const expected of [5, 0]) {
+      await options.click('#bulk');
+      await ready();
+      assert.equal(await options.locator('#extras :checked').count(), expected);
+      assert.ok(await options.locator('[value=all]').isChecked());
+    }
+  });
   const clicks = 'gclid=1&fbclid=2&msclkid=3&ttclid=4&twclid=5';
   await check('/?utm_source=x&utm_campaign=a&utm_extra=1&id=3#top', '/?id=3#top');
   await check('/?id=2&UTM_Medium=Social&x=+%20&utm_new#part', '/?id=2&x=+%20#part');
@@ -118,6 +139,18 @@ test('Chrome cleans the navigation before the first HTTP request', async (t) => 
   await options.fill('#site', base + '/path?secret=ignored');
   await options.click('form button');
   await ready();
+  await t.test('duplicate and invalid sites report an inline error', async () => {
+    for (const value of ['web.test', 'bad domain', '']) {
+      await options.fill('#site', value);
+      await options.press('#site', 'Enter');
+      assert.equal(await options.getAttribute('#site', 'aria-invalid'), 'true');
+      assert.ok(await options.textContent('#validation'));
+      assert.equal(await options.locator('#sites button').count(), 1);
+    }
+    await options.fill('#site', 'valid.example');
+    assert.equal(await options.textContent('#validation'), '');
+    await options.fill('#site', '');
+  });
   await check('/?utm_custom=1');
   await check('/?utm_custom=1', undefined, base.replace('web.', 'sub.web.'));
   await options.click('#sites button');
@@ -165,7 +198,8 @@ test('Chrome cleans the navigation before the first HTTP request', async (t) => 
     await page.bringToFront();
     await popup.reload();
     await popup.waitForSelector('fieldset:enabled');
-    await options.setViewportSize({width: 820, height: 910});
+    await options.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await options.setViewportSize({width: 1160, height: 640});
     await options.screenshot({path: resolve(process.env.CAPTURE_DIR, 'settings.png'), fullPage: true});
     await popup.locator('body').screenshot({path: resolve(process.env.CAPTURE_DIR, 'toolbar.png')});
   }
