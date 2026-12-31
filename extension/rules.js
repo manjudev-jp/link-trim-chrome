@@ -30,6 +30,20 @@ export function settings(input = {}) {
 
 export const navigation = { resourceTypes: ['main_frame'], requestMethods: ['get'] };
 
+// A higher priority allow rule bypasses every redirect in this extension.
+// Keep groups small to fit Chrome's compiled RE2 rule size limit.
+const protectedPatterns = [
+  '^https?://(?:localhost|127(?:[.][0-9]+){3}|\\[::1\\])[:/]',
+  '^https?://(?:login|signin|auth|accounts|sso|oauth)[.]',
+  '^https?://[^/?#]+/(?:[^?#]*/)?(?:login|log-in|signin|sign-in|auth|oauth2?|authorize|callback|sso|saml2?|openid-connect|magic-link)(?:[/?#.]|$)',
+  ...[
+    'client_id|response_type|redirect_uri|code_challenge|code_verifier|nonce',
+    'state|code|id_token|access_token|token|auth_token|session_state|ticket',
+    'samlrequest|samlresponse|relaystate|assertion|return_url|continue',
+    'signature|sig|signed|hmac|hash|key-pair-id|policy|x-amz-signature|x-goog-signature',
+  ].map(keys => '^https?://[^?#]*\\?(?:[^#]*&)?(?:' + keys + ')(?:[=&#]|$)'),
+];
+
 export function buildRules(config) {
   const { mode, extras, sites } = settings(config);
   const rules = [];
@@ -53,5 +67,12 @@ export function buildRules(config) {
   if (mode === 'all') strip(10, 'utm_[^&#=]*(?:=[^&#]*)?');
   if (mode === 'chatgpt') strip(10, 'utm_source=chatgpt\\.com', true);
   if (extras.length) strip(20, '(?:' + extras.join('|') + ')(?:=[^&#]*)?');
+  if (rules.length) {
+    protectedPatterns.forEach((regexFilter, index) => rules.push({
+      id: 100 + index, priority: 100,
+      action: { type: 'allow' },
+      condition: { ...navigation, regexFilter, isUrlFilterCaseSensitive: false },
+    }));
+  }
   return rules;
 }
