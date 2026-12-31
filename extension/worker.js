@@ -1,6 +1,17 @@
-import { buildRules, settings } from './rules.js';
+import { buildRules, navigation, settings } from './rules.js';
 
 const dnr = chrome.declarativeNetRequest;
+const resumeAlarm = 'resume-cleaning';
+
+async function pauseUntil(until) {
+  const paused = until > Date.now();
+  const exception = { id: 999, priority: 200, action: { type: 'allow' }, condition: navigation };
+  if (paused) await chrome.alarms.create(resumeAlarm, { when: until });
+  await dnr.updateSessionRules({ removeRuleIds: [999], addRules: paused ? [exception] : [] });
+  await chrome.storage.session.set({ until: paused ? until : 0 });
+  if (!paused) await chrome.alarms.clear(resumeAlarm);
+  await chrome.action.setBadgeText({ text: paused ? 'Ⅱ' : '' });
+}
 
 async function replaceRules(config) {
   const previous = await dnr.getDynamicRules();
@@ -16,7 +27,11 @@ async function readConfig() {
 
 async function handle(message) {
   const config = await readConfig();
+  let { until = 0 } = await chrome.storage.session.get('until');
   if (message.type === 'init') await replaceRules(config);
+  if (message.type === 'pause') until = Date.now() + 15 * 60 * 1000;
+  if (message.type === 'resume' || until <= Date.now()) until = 0;
+  if (['init', 'pause', 'resume', 'alarm'].includes(message.type)) await pauseUntil(until);
   if (message.type === 'save') {
     const next = settings({ ...config, ...message.changes });
     await replaceRules(next);
@@ -26,9 +41,9 @@ async function handle(message) {
       await replaceRules(config);
       throw error;
     }
-    return { config: next };
+    return { config: next, until };
   }
-  return { config };
+  return { config, until };
 }
 
 // Serialize writes from the options page and popup even if both are open.
@@ -41,6 +56,9 @@ function enqueue(message) {
 
 chrome.runtime.onInstalled.addListener(() => enqueue({ type: 'init' }));
 chrome.runtime.onStartup.addListener(() => enqueue({ type: 'init' }));
+chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name === resumeAlarm) enqueue({ type: 'alarm' });
+});
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return;
   enqueue(message).then(reply, error => reply({ error: error.message }));

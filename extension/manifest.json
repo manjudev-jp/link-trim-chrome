@@ -10,7 +10,8 @@
     "128": "icons/128.png"
   },
   "description": "ページを開く前にUTMと選択した広告IDを削除します。ChatGPTのみの設定やサイトごとの除外にも対応。",
-  "permissions": ["declarativeNetRequestWithHostAccess", "storage"],
+  "permissions": ["declarativeNetRequestWithHostAccess", "storage", "alarms"],
+  "action": { "default_title": "Link Trim" },
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "worker.js", "type": "module" }
 }
