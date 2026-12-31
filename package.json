@@ -1,5 +1,5 @@
 {
-  "name": "chatgpt-utm-remover",
+  "name": "link-trim-chrome",
   "private": true,
   "scripts": {
     "test": "node --test test/chrome.test.mjs"
