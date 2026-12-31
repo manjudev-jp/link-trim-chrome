@@ -34,12 +34,12 @@ Chromeの拡張機能メニューから **Link Trim → 設定を開く** を選
 | ChatGPTのみ | `utm_source=chatgpt.com` と完全一致するものだけを削除 |
 | 削除しない | UTMを保持 |
 
-広告IDはUTMの設定とは独立して、`gclid`、`fbclid`、`msclkid`、`ttclid`、`twclid` の5種類を個別に選べます。初期設定はすべてオフです。
+広告IDはUTMの設定とは独立して、`gclid`、`fbclid`、`msclkid`、`ttclid`、`twclid` の5種類を個別に選べます。「すべてオン」「すべてオフ」で5種類をまとめて切り替えられます。初期設定はすべてオフです。
 
 <details>
 <summary>設定画面を見る</summary>
 
-<img src="docs/settings.png" alt="UTMの削除範囲、広告IDスイッチ、除外サイトの設定" width="650">
+<img src="docs/settings.png" alt="UTMの削除範囲と広告IDを左右に並べ、下段に除外サイトをまとめた設定画面" width="960">
 
 </details>
 
