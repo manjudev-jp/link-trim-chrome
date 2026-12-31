@@ -26,7 +26,7 @@ GitHubの「Code → Download ZIP」から入手した場合は、解凍後に�
 
 ## 設定
 
-Chromeの拡張機能メニューから **Link Trim → 設定を開く** を選びます。変更は自動保存され、次にページを開くときから反映されます。
+Chromeの拡張機能メニューから **Link Trim → 設定** を選びます。変更は自動保存され、次にページを開くときから反映されます。
 
 | UTMの削除範囲 | 動作 |
 | --- | --- |
@@ -45,10 +45,10 @@ Chromeの拡張機能メニューから **Link Trim → 設定を開く** を選
 
 ## 一時停止とサイト除外
 
-<img src="docs/toolbar.png" alt="Link Trim のツールバー" width="348">
+<img src="docs/toolbar.png" alt="UTMと広告IDの設定、サイトの除外スイッチ、一時停止ボタン" width="300">
 
 - **15分間停止** ですべての削除を一時停止します。「今すぐ再開」で戻せます。ブラウザを終了してセッションが終わった場合も解除されます。
-- **このサイトを除外** で、今のホスト名とそのサブドメインを対象外にします。設定画面からも追加・解除できます。URLを貼り付けた場合はホスト名だけを保存します。
+- ドメイン横の **除外** スイッチで、今のホスト名とそのサブドメインを対象外にします。親ドメインの設定により除外されている場合は、**除外中** をクリックすると設定画面が開きます。設定画面でURLを貼り付けた場合はホスト名だけを保存します。
 
 ## アプリからブラウザを開いてログインするとき
 
@@ -77,4 +77,4 @@ npm test
 
 [Download the latest ZIP](https://github.com/manjudev-jp/link-trim-chrome/releases/latest/download/link-trim-chrome.zip) and extract it to a permanent folder. Open `chrome://extensions/` in desktop Chrome, enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`. Updates are manual.
 
-By default, Link Trim removes all `utm_*` parameters before top-level HTTP(S) GET requests. Open **設定を開く** to choose all UTM tags, ChatGPT only, or none. Five additional click IDs are individually opt-in. Recognized login, loopback and signed URLs are exempt. For a custom sign-in flow, pause for 15 minutes and restart the flow from the original app.
+By default, Link Trim removes all `utm_*` parameters before top-level HTTP(S) GET requests. Open **設定** to choose all UTM tags, ChatGPT only, or none. Five additional click IDs are individually opt-in. Recognized login, loopback and signed URLs are exempt. For a custom sign-in flow, pause for 15 minutes and restart the flow from the original app.
