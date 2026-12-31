@@ -13,10 +13,11 @@ async function sync(message = { type: 'read' }) {
     const { config, until, error } = await chrome.runtime.sendMessage(message);
     if (error) throw new Error(error);
     const paused = until > Date.now();
-    const scope = { all: 'すべてのUTM', chatgpt: 'ChatGPTのみ', off: 'UTMを保持' };
+    const scope = { all: 'すべてのUTMを削除', chatgpt: 'ChatGPTのみ削除', off: 'UTMを保持' };
+    const extra = config.extras.length ? '広告ID ' + config.extras.length + '種類を削除' : '広告IDを保持';
     $('#mode').textContent = paused
       ? new Date(until).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + ' まで一時停止中'
-      : scope[config.mode] + ' ・ 広告ID ' + config.extras.length + '種類を削除';
+      : scope[config.mode] + ' ・ ' + extra;
     $('#pause').textContent = paused ? '今すぐ再開' : '15分間停止';
     $('#pause').onclick = () => sync({ type: paused ? 'resume' : 'pause' });
     if (host) {
