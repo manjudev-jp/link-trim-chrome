@@ -1,0 +1,10 @@
+{
+  "name": "chatgpt-utm-remover",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/chrome.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
