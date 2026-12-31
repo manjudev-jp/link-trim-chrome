@@ -5,6 +5,7 @@ const fieldset = $('fieldset');
 const status = $('#status');
 const site = $('#site');
 let config;
+$('#version').textContent = 'v' + chrome.runtime.getManifest().version;
 
 for (const [key, provider] of Object.entries(trackers)) {
   const label = document.createElement('label');
@@ -22,11 +23,9 @@ function render() {
   for (const input of document.querySelectorAll('[name=mode]')) {
     input.checked = input.value === config.mode;
   }
-  $('#scope').textContent = {
-    all: 'utm_ で始まるすべてのパラメータを削除します。',
-    chatgpt: 'utm_source=chatgpt.com だけを削除します。',
-    off: 'UTMパラメータをすべて残します。',
-  }[config.mode];
+  $('#count').textContent = config.sites.length + '件';
+  $('#bulk').textContent = config.extras.length === Object.keys(trackers).length
+    ? 'すべてオフ' : 'すべてオン';
   for (const input of document.querySelectorAll('#extras input')) {
     input.checked = config.extras.includes(input.value);
   }
@@ -49,7 +48,7 @@ async function update(changes) {
     const result = await chrome.runtime.sendMessage({ type: changes ? 'save' : 'read', changes });
     if (result.error) throw new Error(result.error);
     config = result.config;
-    status.textContent = changes ? '保存しました' : '自動保存';
+    status.textContent = changes ? '保存しました' : 'このブラウザに自動保存';
     status.classList.remove('error');
     return true;
   } catch {
@@ -64,6 +63,11 @@ async function update(changes) {
     }
   }
 }
+
+$('#bulk').onclick = () => {
+  const keys = Object.keys(trackers);
+  update({ extras: config.extras.length === keys.length ? [] : keys });
+};
 
 fieldset.addEventListener('change', ({ target }) => {
   if (target.name === 'mode') update({ mode: target.value });
