@@ -35,7 +35,10 @@ export const navigation = { resourceTypes: ['main_frame'], requestMethods: ['get
 const protectedPatterns = [
   '^https?://(?:localhost|127(?:[.][0-9]+){3}|\\[::1\\])[:/]',
   '^https?://(?:login|signin|auth|accounts|sso|oauth)[.]',
-  '^https?://[^/?#]+/(?:[^?#]*/)?(?:login|log-in|signin|sign-in|auth|oauth2?|authorize|callback|sso|saml2?|openid-connect|magic-link)(?:[/?#.]|$)',
+  ...[
+    'log-?in|sign-?in|auth|oauth2?|authorize',
+    'callback|sso|saml2?|openid-connect|magic-link',
+  ].map(paths => '^https?://[^/?#]+/(?:[^?#]*/)?(?:' + paths + ')(?:[/?#.]|$)'),
   ...[
     'client_id|response_type|redirect_uri|code_challenge|code_verifier|nonce',
     'state|code|id_token|access_token|token|auth_token|session_state|ticket',
