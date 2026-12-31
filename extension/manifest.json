@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT UTM Remover",
+  "version": "1.0.0",
+  "description": "URLを開くときに utm_source=chatgpt.com だけを自動で削除します。",
+  "permissions": ["declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "clean_urls", "enabled": true, "path": "rules.json" }
+    ]
+  }
+}
