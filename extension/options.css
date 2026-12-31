@@ -1,46 +1,4 @@
-* { box-sizing: border-box }
-:root {
-  color-scheme: light dark;
-  --page: #f2f5f7;
-  --sheet: #fff;
-  --ink: #16282f;
-  --muted: #546571;
-  --rule: #dce4e8;
-  --edge: #84949b;
-  --track: #7b8a95;
-  --accent: #006953;
-  --on: #fff;
-  --wash: #e7f6f0;
-  --hover: #f2f7f7;
-  --error: #aa3027;
-  --focus: #1663be;
-  --gutter: 28px;
-  background: var(--page);
-  color: var(--ink);
-  font: 16px/1.5 system-ui, "Yu Gothic UI", Meiryo, sans-serif;
-  caret-color: var(--accent);
-  scrollbar-color: var(--edge) var(--page);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #10181d;
-    --sheet: #1a252c;
-    --ink: #eff6f8;
-    --muted: #b2c3cd;
-    --rule: #35464f;
-    --edge: #859da8;
-    --track: #6f818c;
-    --accent: #79e8c6;
-    --on: #09362e;
-    --wash: #163e39;
-    --hover: #24333c;
-    --error: #ffafa6;
-    --focus: #80caff;
-  }
-}
-::selection { color: var(--on); background: var(--accent) }
-body, h1, h2, fieldset, p, input { margin: 0 }
-body { font: inherit }
+:root { --gutter: 28px }
 main { width: min(960px, 100% - 64px); margin: clamp(24px, 7vh, 84px) auto 24px }
 header, .save, h1, h2, .title, label, button, footer, #sites div {
   display: flex;
@@ -49,7 +7,6 @@ header, .save, h1, h2, .title, label, button, footer, #sites div {
 header { gap: 12px; margin-bottom: 22px }
 h1 { gap: 16px; font-size: 25px; font-weight: 700; letter-spacing: -.035em }
 h1 span { font-size: 17px; font-weight: 600; border-left: 1px solid var(--edge); padding-left: 16px; letter-spacing: .02em }
-svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .save { gap: 6px; margin-left: auto; color: var(--muted); font-size: 13px }
 .save svg, footer svg { width: 17px; height: 17px }
 .save svg, h2 svg { color: var(--accent) }
@@ -72,7 +29,6 @@ button, input { font: inherit; color: inherit }
 button, label, label input { cursor: pointer }
 button { justify-content: center; min-height: 44px; border-radius: 8px; border: 0; padding: 0 12px; font-size: 14px; font-weight: 600; background: transparent; color: var(--accent) }
 button:hover, label:hover { background: var(--hover) }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
 button:active { background: var(--wash) }
 .modes { margin-top: 16px; display: grid; gap: 5px }
 .modes label { gap: 12px; padding: 10px 12px; min-height: 70px; border-radius: 10px; border: 1px solid transparent; font-weight: 600; font-size: 15px }

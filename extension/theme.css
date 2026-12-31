@@ -1,0 +1,44 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light dark;
+  --page: #f2f5f7;
+  --sheet: #fff;
+  --ink: #16282f;
+  --muted: #546571;
+  --rule: #dce4e8;
+  --edge: #84949b;
+  --track: #7b8a95;
+  --accent: #006953;
+  --on: #fff;
+  --wash: #e7f6f0;
+  --hover: #f2f7f7;
+  --error: #aa3027;
+  --focus: #1663be;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, "Yu Gothic UI", Meiryo, sans-serif;
+  caret-color: var(--accent);
+  scrollbar-color: var(--edge) var(--page);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10181d;
+    --sheet: #1a252c;
+    --ink: #eff6f8;
+    --muted: #b2c3cd;
+    --rule: #35464f;
+    --edge: #859da8;
+    --track: #6f818c;
+    --accent: #79e8c6;
+    --on: #09362e;
+    --wash: #163e39;
+    --hover: #24333c;
+    --error: #ffafa6;
+    --focus: #80caff;
+  }
+}
+::selection { color: var(--on); background: var(--accent) }
+body, h1, h2, fieldset, p, input { margin: 0 }
+body { font: inherit }
+svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
