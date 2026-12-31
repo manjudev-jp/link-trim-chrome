@@ -160,14 +160,44 @@ test('Chrome cleans the navigation before the first HTTP request', async (t) => 
   await page.bringToFront();
   await popup.goto(root + 'popup.html');
   await popup.waitForSelector('fieldset:enabled');
+  await t.test('compact toolbar summarizes settings and keeps 44px actions', async () => {
+    assert.equal(await popup.textContent('#mode'), 'すべて削除');
+    assert.equal(await popup.textContent('#ids'), '5種類を削除');
+    assert.equal(await popup.textContent('#domain'), 'web.test');
+    assert.equal(await popup.getAttribute('#toggle', 'aria-checked'), 'false');
+    const box = await popup.locator('body').boundingBox();
+    assert.ok(box.width <= 300 && box.height <= 230);
+    for (const item of await popup.locator('button').all()) {
+      assert.ok((await item.boundingBox()).height >= 44);
+    }
+  });
   await popup.click('#pause');
   await popup.waitForSelector('fieldset:enabled');
+  assert.match(await popup.textContent('#until'), /\d+:\d{2} まで停止中/);
+  assert.equal(await popup.textContent('#pause span'), '今すぐ再開');
   await check('/?' + tag + '&gclid=1');
   await popup.click('#pause');
   await popup.waitForSelector('fieldset:enabled');
   await check('/?' + tag + '&gclid=1', '/');
   await popup.click('#toggle', { timeout: 3000 });
   await popup.waitForSelector('fieldset:enabled');
+  assert.equal(await popup.getAttribute('#toggle', 'aria-checked'), 'true');
+  await t.test('inherited site exclusions are links and long hosts fit in dark mode', async () => {
+    const subdomain = 'very-long-subdomain-for-testing-the-popup-layout.web.test';
+    await popup.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await page.goto(base.replace('web.test', subdomain));
+    await page.bringToFront();
+    await popup.reload();
+    await popup.waitForSelector('fieldset:enabled');
+    assert.equal(await popup.textContent('#domain'), subdomain);
+    assert.equal(await popup.getAttribute('#toggle', 'role'), null);
+    assert.match(await popup.getAttribute('#toggle', 'aria-label'), /web\.test/);
+    assert.ok(await popup.evaluate(() => document.body.scrollWidth <= 300));
+    await popup.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.goto(base);
+    await popup.reload();
+    await popup.waitForSelector('fieldset:enabled');
+  });
   await check('/?' + tag + '&gclid=1');
   await popup.click('#toggle');
   await popup.waitForSelector('fieldset:enabled');
@@ -191,6 +221,16 @@ test('Chrome cleans the navigation before the first HTTP request', async (t) => 
     assert.fail('Session exception still installed after expiry');
   });
   await check('/?utm_source=app&gclid=1', '/');
+  await t.test('non-web tabs do not show site controls', async () => {
+    await page.goto('about:blank');
+    await page.bringToFront();
+    await popup.reload();
+    await popup.waitForSelector('fieldset:enabled');
+    assert.ok(await popup.isHidden('#exception'));
+    assert.ok(await popup.isEnabled('#options'));
+    assert.ok(await popup.isEnabled('#pause'));
+    await page.goto(base);
+  });
   if (process.env.CAPTURE_DIR) {
     await options.evaluate(() => chrome.runtime.sendMessage({ type: 'save', changes: { extras: [] } }));
     await options.reload();
