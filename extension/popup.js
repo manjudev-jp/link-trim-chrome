@@ -1,46 +1,67 @@
 import { hostname } from './rules.js';
 
 const $ = selector => document.querySelector(selector);
-$('#options').onclick = () => chrome.runtime.openOptionsPage();
+const scope = { all: 'すべて削除', chatgpt: 'ChatGPTのみ', off: '保持' };
+const fieldset = $('fieldset');
+const toggle = $('#toggle');
+const pause = $('#pause');
+const openOptions = () => chrome.runtime.openOptionsPage();
+$('#options').onclick = openOptions;
 
-let host;
-const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-if (tab?.url && /^https?:/.test(tab.url)) host = hostname(new URL(tab.url).hostname);
+function showSite(host, sites) {
+  if (!host) return;
+  const parent = sites.find(site => host.endsWith('.' + site));
+  const excluded = sites.includes(host);
+  $('#exception').hidden = false;
+  $('#domain').textContent = host;
+  if (parent) {
+    toggle.removeAttribute('role');
+    toggle.removeAttribute('aria-checked');
+    toggle.setAttribute('aria-label', parent + ' の除外を設定で確認');
+    toggle.title = parent + ' の設定で除外中';
+    $('#toggle span').textContent = '除外設定を開く';
+    toggle.onclick = openOptions;
+    return;
+  }
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-checked', String(excluded));
+  toggle.setAttribute('aria-label', host + ' を除外');
+  toggle.title = excluded ? 'このサイトの除外を解除' : 'このサイトを除外';
+  $('#toggle span').textContent = excluded ? '除外中' : '除外';
+  toggle.onclick = () => sync({
+    type: 'save',
+    changes: { sites: excluded ? sites.filter(site => site !== host) : [...sites, host] },
+  });
+}
 
 async function sync(message = { type: 'read' }) {
-  $('fieldset').disabled = true;
+  const focused = document.activeElement;
+  fieldset.disabled = true;
   try {
     const { config, until, error } = await chrome.runtime.sendMessage(message);
     if (error) throw new Error(error);
     const paused = until > Date.now();
-    const scope = { all: 'すべてのUTMを削除', chatgpt: 'ChatGPTのみ削除', off: 'UTMを保持' };
-    const extra = config.extras.length ? '広告ID ' + config.extras.length + '種類を削除' : '広告IDを保持';
-    $('#mode').textContent = paused
-      ? new Date(until).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + ' まで一時停止中'
-      : scope[config.mode] + ' ・ ' + extra;
-    $('#pause').textContent = paused ? '今すぐ再開' : '15分間停止';
-    $('#pause').onclick = () => sync({ type: paused ? 'resume' : 'pause' });
-    if (host) {
-      const excluded = config.sites.find(s => host === s || host.endsWith('.' + s));
-      const inherited = excluded && excluded !== host;
-      $('#exception').hidden = false;
-      $('strong').textContent = host;
-      $('#toggle').textContent = inherited ? excluded + ' の除外を設定で確認'
-        : excluded ? 'このサイトの除外を解除' : 'このサイトを除外';
-      $('#toggle').onclick = () => {
-        if (inherited) return chrome.runtime.openOptionsPage();
-        const sites = excluded ? config.sites.filter(s => s !== host) : [...config.sites, host];
-        return sync({ type: 'save', changes: { sites } });
-      };
-    }
-    $('fieldset').disabled = false;
+    $('#mode').textContent = scope[config.mode];
+    $('#ids').textContent = config.extras.length ? config.extras.length + '種類を削除' : '保持';
+    $('#until').hidden = !paused;
+    $('#until').textContent = paused
+      ? new Date(until).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + ' まで停止中'
+      : '';
+    $('#pause span').textContent = paused ? '今すぐ再開' : '15分間停止';
+    pause.onclick = () => sync({ type: paused ? 'resume' : 'pause' });
+    showSite(host, config.sites);
+    fieldset.disabled = false;
+    if (fieldset.contains(focused)) focused.focus({ preventScroll: true });
   } catch {
-    $('#mode').textContent = '設定を反映できません。開き直してください。';
-    $('#mode').classList.add('error');
+    $('#error').hidden = false;
   }
 }
 
-chrome.storage.session.onChanged.addListener(() => {
-  if (!$('fieldset').disabled) sync();
+let host;
+const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+if (tab?.url && /^https?:/.test(tab.url)) host = hostname(new URL(tab.url).hostname);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (fieldset.disabled) return;
+  if ((area === 'session' && changes.until) || (area === 'local' && changes.config)) sync();
 });
 sync();
