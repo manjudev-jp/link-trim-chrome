@@ -80,7 +80,7 @@ button:active { background: var(--wash) }
 .modes input { width: 18px; height: 18px; flex: none; accent-color: var(--accent) }
 small, p, code, footer, #count, #bulk { font-size: 13px }
 small, p, code, footer, #count { color: var(--muted); font-weight: 400 }
-small { display: block; margin-top: 2px; overflow-wrap: anywhere }
+small { display: block; margin-top: 2px; overflow-wrap: anywhere; text-wrap: pretty }
 code { font-family: ui-monospace, Consolas, monospace }
 #bulk { margin: -8px -10px -8px 0; padding: 0 10px }
 #extras { margin-top: 16px }
@@ -144,6 +144,7 @@ footer { gap: 8px; margin-top: 16px; padding-inline: 3px }
   .save { width: 100%; margin-left: 0 }
   #extras label { font-size: 14px; gap: 7px }
   #extras code { font-size: 12px }
+  small code { font-size: 12px }
   #version { display: none }
   form button { padding-inline: 12px }
 }

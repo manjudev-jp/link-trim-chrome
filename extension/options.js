@@ -30,12 +30,17 @@ function render() {
     input.checked = config.extras.includes(input.value);
   }
   $('#sites').replaceChildren();
-  for (const host of config.sites) {
+  for (const [index, host] of config.sites.entries()) {
     const row = document.createElement('div');
     const remove = document.createElement('button');
     remove.textContent = '解除';
     remove.setAttribute('aria-label', host + ' の除外を解除');
-    remove.addEventListener('click', () => update({ sites: config.sites.filter(s => s !== host) }));
+    remove.addEventListener('click', async () => {
+      await update({ sites: config.sites.filter(s => s !== host) });
+      const buttons = document.querySelectorAll('#sites button');
+      (buttons[index] ?? buttons[index - 1] ?? site).focus();
+      validateSite(false);
+    });
     row.append(host, remove);
     $('#sites').append(row);
   }
@@ -75,16 +80,26 @@ fieldset.addEventListener('change', ({ target }) => {
     update({ extras: [...document.querySelectorAll('#extras :checked')].map(i => i.value) });
   }
 });
-site.oninput = () => site.setCustomValidity('');
+function validateSite(required) {
+  const host = hostname(site.value);
+  let error = '';
+  if (site.value.trim() || required) {
+    if (!host) error = 'ドメインまたはURLを入力してください。';
+    else if (config.sites.includes(host)) error = 'このサイトはすでに登録されています。';
+  }
+  $('#validation').textContent = error;
+  site.setAttribute('aria-invalid', String(Boolean(error)));
+  return error ? null : host;
+}
+
+site.oninput = () => {
+  if (site.getAttribute('aria-invalid') === 'true') validateSite(false);
+};
+site.onblur = () => { if (!fieldset.disabled) validateSite(false); };
 $('form').onsubmit = async event => {
   event.preventDefault();
-  const host = hostname(site.value);
-  if (!host || config.sites.includes(host)) {
-    site.setCustomValidity(host ? 'すでに追加されています。' : 'ドメインまたはURLを入力してください。');
-    site.reportValidity();
-    return;
-  }
-  if (await update({ sites: [...config.sites, host] })) site.value = '';
+  const host = validateSite(true);
+  if (host && await update({ sites: [...config.sites, host] })) site.value = '';
   site.focus();
 };
 chrome.storage.onChanged.addListener((changes, area) => {
