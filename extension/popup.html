@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Link Trim</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/32.png" width="28" height="28" alt="">
+    <h1>Link Trim</h1>
+    <button id="options">設定を開く</button>
+  </header>
+  <p id="mode" role="status">読み込み中…</p>
+  <fieldset disabled>
+    <button id="pause">15分間停止</button>
+    <div id="exception" hidden>
+      <strong></strong>
+      <button id="toggle"></button>
+    </div>
+  </fieldset>
+</body>
+</html>

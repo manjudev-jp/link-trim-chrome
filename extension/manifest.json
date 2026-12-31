@@ -11,7 +11,7 @@
   },
   "description": "ページを開く前にUTMと選択した広告IDを削除します。ChatGPTのみの設定やサイトごとの除外にも対応。",
   "permissions": ["declarativeNetRequestWithHostAccess", "storage", "alarms"],
-  "action": { "default_title": "Link Trim" },
+  "action": { "default_title": "Link Trim", "default_popup": "popup.html" },
   "options_page": "options.html",
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "worker.js", "type": "module" }
